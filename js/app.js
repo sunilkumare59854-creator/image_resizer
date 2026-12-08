@@ -388,6 +388,7 @@ function createCard(item) {
   node.classList.add('is-processing');
 
   item.el.remove.addEventListener('click', () => removeItem(item));
+  attachTilt(node);
 
   els.results.appendChild(node);
 }
@@ -691,6 +692,79 @@ async function downloadAll() {
 }
 
 /* --------------------------------------------------------------------------
+   3D effects
+   -------------------------------------------------------------------------- */
+
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
+const FINE_POINTER = window.matchMedia('(pointer: fine)');
+
+/** Result card par mouse ke saath halka 3D tilt + glare */
+function attachTilt(card) {
+  if (REDUCED_MOTION.matches || !FINE_POINTER.matches) return;
+
+  const maxTilt = 6;
+
+  card.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+
+    const rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const px = (event.clientX - rect.left) / rect.width;
+    const py = (event.clientY - rect.top) / rect.height;
+
+    card.style.setProperty('--ry', `${((px - 0.5) * 2 * maxTilt).toFixed(2)}deg`);
+    card.style.setProperty('--rx', `${((0.5 - py) * 2 * maxTilt).toFixed(2)}deg`);
+    card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+    card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+  });
+
+  card.addEventListener('pointerleave', () => {
+    card.style.setProperty('--rx', '0deg');
+    card.style.setProperty('--ry', '0deg');
+  });
+}
+
+/** Background me floating 3D cubes banata hai */
+function initScene() {
+  const scene = document.getElementById('scene');
+  if (!scene || REDUCED_MOTION.matches) return;
+
+  const cubes = [
+    { left: '5%', top: '122px', size: 76, dur: '30s', delay: '-2s', spin: '0s', op: 0.55 },
+    { left: '90%', top: '215px', size: 48, dur: '38s', delay: '-9s', spin: '-12s', op: 0.5 },
+    { left: '3%', top: '66%', size: 38, dur: '34s', delay: '-15s', spin: '-6s', op: 0.38 },
+    { left: '93%', top: '71%', size: 60, dur: '44s', delay: '-5s', spin: '-20s', op: 0.45 },
+  ];
+
+  for (const cfg of cubes) {
+    const wrap = document.createElement('div');
+    wrap.className = 'cube-wrap';
+    wrap.style.cssText = [
+      `left:${cfg.left}`,
+      `top:${cfg.top}`,
+      `--s:${cfg.size}px`,
+      `--dur:${cfg.dur}`,
+      `--delay:${cfg.delay}`,
+      `--spin-delay:${cfg.spin}`,
+      `--op:${cfg.op}`,
+    ].join(';');
+
+    const cube = document.createElement('div');
+    cube.className = 'cube';
+
+    for (let i = 0; i < 6; i++) {
+      const face = document.createElement('div');
+      face.className = 'face';
+      cube.appendChild(face);
+    }
+
+    wrap.appendChild(cube);
+    scene.appendChild(wrap);
+  }
+}
+
+/* --------------------------------------------------------------------------
    Event wiring
    -------------------------------------------------------------------------- */
 
@@ -839,3 +913,4 @@ if (!SUPPORTS_WEBP) {
 
 updateResizePanels();
 updateQualityUI();
+initScene();

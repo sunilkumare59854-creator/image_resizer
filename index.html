@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0c19">
   <meta name="description" content="Image ka size kam ya zyada karein aur JPG, PNG, WebP me convert karein. 100% browser me chalta hai, koi file upload nahi hoti.">
   <title>SizeShrink — Image Compress, Resize &amp; Convert</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236c5ce7'/%3E%3Cpath d='M9 21l5-6 4 4.5 3.5-5 2.5 6.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='11' r='2' fill='%23fff'/%3E%3C/svg%3E">
@@ -10,13 +11,16 @@
 </head>
 <body>
 
+  <!-- 3D background: perspective grid + floating cubes (JS se bante hain) -->
+  <div class="scene" id="scene" aria-hidden="true"></div>
+
   <header class="site-header">
     <div class="brand">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
         <defs>
           <linearGradient id="brandGradient" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#6c5ce7"></stop>
-            <stop offset="1" stop-color="#00c2a8"></stop>
+            <stop offset="0" stop-color="#8b7bff"></stop>
+            <stop offset="1" stop-color="#22d3ee"></stop>
           </linearGradient>
         </defs>
         <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#brandGradient)"></rect>
@@ -173,6 +177,7 @@
   <!-- ============ RESULT CARD TEMPLATE ============ -->
   <template id="cardTemplate">
     <article class="result-card">
+      <div class="glare" aria-hidden="true"></div>
       <div class="thumb">
         <img alt="" loading="lazy" draggable="false">
         <span class="format-badge"></span>
